@@ -12,6 +12,7 @@ import {
   fetchOrganizationDetail,
   fetchPage,
   mapOrgRow,
+  walkPages,
   deleteOrganization,
   updateOrganization,
   updateOrgProfile,
@@ -72,16 +73,21 @@ function RestaurantsPage() {
   const summary = useQuery({
     queryKey: ["organizations", "restaurant", "summary"],
     queryFn: async () => {
-      const [activePage, pendingPage] = await Promise.all([
+      const [activePage, pendingPage, all] = await Promise.all([
         fetchPage("/organizations", { type: "restaurant", status: "active", page: 1, limit: 1 }),
         fetchPage("/organizations", { type: "restaurant", status: "pending", page: 1, limit: 1 }),
+        walkPages("/organizations", { type: "restaurant" }),
       ]);
-      return { active: activePage.total, pending: pendingPage.total };
+      const spend = all.rows.reduce(
+        (sum, row) => sum + (mapOrgRow(row, "restaurant").spend || 0),
+        0,
+      );
+      return { active: activePage.total, pending: pendingPage.total, spend };
     },
   });
   const active = summary.data?.active ?? 0;
   const pending = summary.data?.pending ?? 0;
-  const spend = rows.reduce((s, r) => s + (r.spend || 0), 0);
+  const spend = summary.data?.spend ?? 0;
 
   return (
     <>
@@ -96,7 +102,7 @@ function RestaurantsPage() {
         { key: "branchName", label: "Branch name", type: "text" },
         { key: "ownerName", label: "Owner name", type: "text" },
         { key: "email", label: "Business email", type: "text", placeholder: "ops@restaurant.com", lockedOnEdit: true },
-        { key: "phone", label: "Mobile number", type: "text" },
+        { key: "phone", label: "Mobile number", type: "text", format: "phone", placeholder: "971501234567" },
         {
           key: "dubaiArea",
           label: "Area / neighborhood",
@@ -123,7 +129,7 @@ function RestaurantsPage() {
         { key: "creditLimit", label: "Approved credit limit (AED)", type: "number", min: 0 },
         { key: "bankName", label: "Bank name", type: "text" },
         { key: "bankAccountName", label: "Account holder", type: "text" },
-        { key: "bankAccountNumber", label: "Account number", type: "text" },
+        { key: "bankAccountNumber", label: "Account number", type: "text", format: "digits" },
         { key: "bankIban", label: "IBAN", type: "text" },
         { key: "rating", label: "Rating (0–5)", type: "number", min: 0, max: 5 },
         { key: "poApprovalLevels", label: "PO approval levels", type: "number", min: 0 },

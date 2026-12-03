@@ -68,13 +68,13 @@ function CommissionsLedger() {
     staleTime: 30_000,
   });
   const totals = (dash.data?.commissions || {}) as Record<string, unknown>;
-  const accrued = totals.pendingTotal != null
+  const awaiting = totals.pendingTotal != null
     ? num(totals.pendingTotal)
     : rows.filter((r: any) => r.status === "pending" || r.status === "approved").reduce((s: number, r: any) => s + num(r.commission), 0);
   const paid = totals.settledTotal != null
     ? num(totals.settledTotal)
     : rows.filter((r: any) => r.status === "settled" || r.status === "paid").reduce((s: number, r: any) => s + num(r.commission), 0);
-  const awaiting = accrued;
+  const accrued = awaiting + paid;
   const rates = rows.map((r: any) => parseFloat(String(r.rate).replace("%", ""))).filter((n: number) => Number.isFinite(n) && n > 0);
   const avgRate = rates.length ? (rates.reduce((a: number, b: number) => a + b, 0) / rates.length).toFixed(1) : "—";
 

@@ -43,7 +43,12 @@ function mapCuisineRow(r: any): CuisineRow {
       .map((c: any) => str(c.id ?? c))
       .filter(Boolean)
       .join(", "),
-    products: Array.isArray(r.products) ? r.products.length : num(r.productsCount),
+    products:
+      r.productsCount != null && r.productsCount !== ""
+        ? num(r.productsCount)
+        : Array.isArray(r.products)
+          ? r.products.length
+          : 0,
   };
 }
 
@@ -105,17 +110,47 @@ function CuisinesPage() {
   const summary = useQuery({
     queryKey: ["cuisines", "summary"],
     queryFn: async () => {
-      const all = await walkPages("/cuisines", { all: "true" });
+      const [all, productsPage, categoryRows] = await Promise.all([
+        walkPages("/cuisines", { all: "true" }),
+        walkPages("/catalog/products"),
+        walkPages("/catalog/categories"),
+      ]);
       let active = 0;
       let mapped = 0;
-      let products = 0;
       for (const row of all.rows) {
         const mappedRow = mapCuisineRow(row);
         if (mappedRow.status === "active") active += 1;
         if (mappedRow.categoryIds) mapped += 1;
-        products += mappedRow.products;
       }
-      return { active, mapped, products, total: all.total };
+      const childrenOf = new Map<string, string[]>();
+      for (const category of categoryRows.rows) {
+        const id = str(category.id, "");
+        const parentId = str(category.parentId ?? category.parent?.id, "");
+        if (!id || !parentId) continue;
+        childrenOf.set(parentId, [...(childrenOf.get(parentId) ?? []), id]);
+      }
+      const productsByCategory = new Map<string, string[]>();
+      for (const product of productsPage.rows) {
+        const categoryId = str(product.categoryId ?? product.category?.id, "");
+        const id = str(product.id, "");
+        if (!categoryId || !id) continue;
+        productsByCategory.set(categoryId, [...(productsByCategory.get(categoryId) ?? []), id]);
+      }
+      const linked = new Set<string>();
+      for (const cuisine of all.rows) {
+        const roots = (Array.isArray(cuisine.categories) ? cuisine.categories : [])
+          .map((category: { id?: string }) => str(category.id, ""))
+          .filter(Boolean);
+        const seen = new Set<string>();
+        const walk = (id: string) => {
+          if (!id || seen.has(id)) return;
+          seen.add(id);
+          for (const productId of productsByCategory.get(id) ?? []) linked.add(productId);
+          for (const childId of childrenOf.get(id) ?? []) walk(childId);
+        };
+        roots.forEach(walk);
+      }
+      return { active, mapped, products: linked.size, total: all.total };
     },
     staleTime: 30_000,
   });

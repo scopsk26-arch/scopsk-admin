@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { pagedListProps, usePagedList } from "@/hooks/usePagedList";
 import { DataPage, StatusBadge, AED } from "@/components/admin/DataPage";
 import { PurchaseOrderDetailView } from "@/components/admin/DetailViews";
@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import {
   fetchPurchaseOrderDetail,
   updatePurchaseOrderStatus,
+  walkPages,
 } from "@/lib/api/resources";
 import { api, num, str } from "@/lib/api/client";
 import { useAdminLookups } from "@/hooks/useAdminLookups";
@@ -123,7 +124,17 @@ function PurchaseOrdersPage() {
     (r) => !["delivered", "cancelled", "closed", "completed"].includes(r.status),
   ).length;
   const delivered = rows.filter((r) => ["delivered", "completed"].includes(r.status)).length;
-  const gmv = rows.reduce((s, r) => s + r.amount, 0);
+  const gmvQuery = useQuery({
+    queryKey: ["purchase-orders", "gmv"],
+    queryFn: async () => {
+      const all = await walkPages("/purchase-orders");
+      return all.rows.reduce((sum, row) => {
+        const order = mapPo(row);
+        return order.status === "cancelled" ? sum : sum + order.amount;
+      }, 0);
+    },
+  });
+  const gmv = gmvQuery.data ?? 0;
 
   return (
     <DataPage

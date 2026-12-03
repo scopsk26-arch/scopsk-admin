@@ -6,14 +6,14 @@ import { RfqDetailView } from "@/components/admin/DetailViews";
 import { FileText } from "lucide-react";
 import { fetchPage, fetchRfqDetail } from "@/lib/api/resources";
 import { api, num, str } from "@/lib/api/client";
-import { useAdminLookups } from "@/hooks/useAdminLookups";
 
 export const Route = createFileRoute("/_admin/rfqs")({
   head: () => ({ meta: [{ title: "Quote requests — ScopsK" }] }),
   component: RfqsPage,
 });
 
-const RFQ_STATUSES = ["draft", "published", "closed", "awarded", "cancelled", "expired"] as const;
+/** Draft and completed are not offered in admin. Restaurants still create drafts in the app. */
+const RFQ_STATUSES = ["published", "closed", "awarded", "cancelled", "expired"] as const;
 
 function mapRfqRow(r: any) {
   const qty =
@@ -62,7 +62,6 @@ function mapRfqRow(r: any) {
 }
 
 function RfqsPage() {
-  const { restaurants, categories } = useAdminLookups(["restaurants", "categories"]);
   const queryClient = useQueryClient();
 
   const list = usePagedList({
@@ -129,25 +128,8 @@ function RfqsPage() {
       description="Open quote requests from restaurants."
       icon={<FileText className="h-5 w-5 text-primary" />}
       exportExcludeKeys={["budget", "estimatedBudget"]}
-      lookups={{
-        restaurant: restaurants.map((r) => ({ value: r.label, label: r.label })),
-        category: categories.map((c) => ({ value: c.label, label: c.label })),
-      }}
+      hideEdit
       formFields={[
-        { key: "number", label: "RFQ #", type: "text", placeholder: "RFQ-001" },
-        {
-          key: "restaurant",
-          label: "Restaurant",
-          type: "searchable",
-          placeholder: "Search restaurants…",
-        },
-        {
-          key: "category",
-          label: "Category",
-          type: "searchable",
-          placeholder: "Search categories…",
-        },
-        { key: "quantity", label: "Quantity", type: "text" },
         {
           key: "status",
           label: "Status",
@@ -227,6 +209,9 @@ function RfqsPage() {
       ]}
       onUpdate={async (id, data) => {
         if (!data.status) throw new Error("Status is required");
+        if (data.status === "draft" || data.status === "completed") {
+          throw new Error("Draft and completed are not available");
+        }
         try {
           const updated = await api.patch<any>(`/rfqs/${id}`, { status: data.status });
           await queryClient.invalidateQueries({ queryKey: ["rfqs"] });

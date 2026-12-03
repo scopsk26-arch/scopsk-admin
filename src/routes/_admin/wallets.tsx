@@ -603,7 +603,7 @@ function CreditRequestsPanel({ kind }: { kind: "credit_limit" | "wallet_topup" }
   const isCredit = kind === "credit_limit";
   const list = usePagedList<WalletCreditRequestRow>({
     queryKey: ["admin", "wallet-credit-requests", kind, status],
-    path: "/admin/wallets/credit-requests",
+    path: kind === "wallet_topup" ? "/admin/wallets/requests" : "/admin/wallets/credit-requests",
     query: { category: kind, ...(status === "all" ? {} : { status }) },
     load: ({ page, pageSize, search }) =>
       fetchAdminWalletCreditRequests({

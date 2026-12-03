@@ -4,6 +4,7 @@ import { DataPage } from "@/components/admin/DataPage";
 import { ScrollText } from "lucide-react";
 import { fetchAuditLogDetail } from "@/lib/api/resources";
 import { str } from "@/lib/api/client";
+import { formatDubaiDateTime } from "@/lib/dubai-time";
 
 export const Route = createFileRoute("/_admin/audit-logs")({
   head: () => ({ meta: [{ title: "Activity log — ScopsK" }] }),
@@ -69,7 +70,7 @@ function AuditLogsPage() {
     path: "/admin/audit-logs",
     map: (r: any) => ({
       id: str(r.id),
-      time: r.createdAt ? String(r.createdAt).replace("T", " ").slice(0, 19) : "—",
+      time: formatDubaiDateTime(r.createdAt),
       actor: str(r.actor?.email ?? r.actorId, "system"),
       what: actionLabel(str(r.action, "—")),
       target: str(r.entityType ? `${r.entityType}:${r.entityId ?? ""}` : r.target ?? r.resource, "—"),
