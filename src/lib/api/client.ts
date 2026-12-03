@@ -104,6 +104,37 @@ function unwrapEnvelope<T>(payload: unknown): { data: T; meta?: Record<string, u
 
 let refreshPromise: Promise<boolean> | null = null;
 
+function accessTokenExpired(token: string): boolean {
+  try {
+    const part = token.split(".")[1];
+    if (!part) return false;
+    const payload = JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/"))) as { exp?: number };
+    if (!payload.exp) return false;
+    return payload.exp * 1000 <= Date.now() + 5_000;
+  } catch {
+    return false;
+  }
+}
+
+/** Attach a live token, or fail locally so a signed-out page never hits the API. */
+async function authorize(headers: Record<string, string>, auth: boolean) {
+  if (!auth) return;
+  let token = getAccessToken();
+  if (!token || accessTokenExpired(token)) {
+    const refreshed = token ? await tryRefresh() : false;
+    token = refreshed ? getAccessToken() : null;
+    if (!token) {
+      clearSession();
+      throw new ApiError("Sign in required", 401);
+    }
+  }
+  headers.Authorization = `Bearer ${token}`;
+  if (!headers["X-Organization-Id"] && !headers["x-organization-id"]) {
+    const orgId = getOrgId();
+    if (orgId) headers["X-Organization-Id"] = orgId;
+  }
+}
+
 async function tryRefresh(): Promise<boolean> {
   const refreshToken = getRefreshToken();
   if (!refreshToken) return false;
@@ -142,15 +173,7 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
     reqHeaders["Content-Type"] = reqHeaders["Content-Type"] || "application/json";
   }
 
-  if (auth) {
-    const token = getAccessToken();
-    if (token) reqHeaders.Authorization = `Bearer ${token}`;
-    // Prefer explicit org header from caller; fall back to session org
-    if (!reqHeaders["X-Organization-Id"] && !reqHeaders["x-organization-id"]) {
-      const orgId = getOrgId();
-      if (orgId) reqHeaders["X-Organization-Id"] = orgId;
-    }
-  }
+  await authorize(reqHeaders, auth);
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -210,14 +233,7 @@ export async function apiRequestEnvelope<T = unknown>(
     reqHeaders["Content-Type"] = reqHeaders["Content-Type"] || "application/json";
   }
 
-  if (auth) {
-    const token = getAccessToken();
-    if (token) reqHeaders.Authorization = `Bearer ${token}`;
-    if (!reqHeaders["X-Organization-Id"] && !reqHeaders["x-organization-id"]) {
-      const orgId = getOrgId();
-      if (orgId) reqHeaders["X-Organization-Id"] = orgId;
-    }
-  }
+  await authorize(reqHeaders, auth);
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);

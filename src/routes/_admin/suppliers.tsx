@@ -11,6 +11,7 @@ import {
   deleteOrganization,
   fetchOrganizationDetail,
   mapOrgRow,
+  walkPages,
   organizationStreet,
   updateOrganization,
   updateOrgProfile,
@@ -76,9 +77,18 @@ function SuppliersPage() {
 
   const verified = rows.filter((r) => ["verified", "active"].includes(r.status)).length;
   const pending = rows.filter((r) => r.status === "pending").length;
-  const avgWin = rows.length
-    ? Math.round(rows.reduce((s, r) => s + (r.winRate || 0), 0) / rows.length)
-    : 0;
+  const summary = useQuery({
+    queryKey: ["organizations", "supplier", "summary"],
+    queryFn: async () => {
+      const all = await walkPages("/organizations", { type: "supplier" });
+      const mapped = all.rows.map((row) => mapOrgRow(row, "supplier"));
+      const avgWin = mapped.length
+        ? Math.round(mapped.reduce((sum, row) => sum + (row.winRate || 0), 0) / mapped.length)
+        : 0;
+      return { avgWin };
+    },
+  });
+  const avgWin = summary.data?.avgWin ?? 0;
 
   return (
     <>
@@ -100,7 +110,7 @@ function SuppliersPage() {
           placeholder: "ops@supplier.com",
           lockedOnEdit: true,
         },
-        { key: "phone", label: "Mobile number", type: "text" },
+        { key: "phone", label: "Mobile number", type: "text", format: "phone", placeholder: "971501234567" },
         {
           key: "dubaiArea",
           label: "Area / neighborhood",
@@ -122,8 +132,8 @@ function SuppliersPage() {
           type: "multiselect",
           placeholder: "Select days…",
         },
-        { key: "workingOpen", label: "Opening time (HH:mm)", type: "text", placeholder: "08:00" },
-        { key: "workingClose", label: "Closing time (HH:mm)", type: "text", placeholder: "18:00" },
+        { key: "workingOpen", label: "Opening time (HH:mm)", type: "text", format: "time", placeholder: "08:00" },
+        { key: "workingClose", label: "Closing time (HH:mm)", type: "text", format: "time", placeholder: "18:00" },
         {
           key: "categories",
           label: "Product categories",
@@ -141,7 +151,7 @@ function SuppliersPage() {
         { key: "paymentTermsDays", label: "Credit duration (days)", type: "number", min: 0 },
         { key: "bankName", label: "Bank name", type: "text" },
         { key: "bankAccountName", label: "Account holder", type: "text" },
-        { key: "bankAccountNumber", label: "Account number", type: "text" },
+        { key: "bankAccountNumber", label: "Account number", type: "text", format: "digits" },
         { key: "bankIban", label: "IBAN", type: "text" },
         { key: "minRfqValueAed", label: "Min RFQ value (AED)", type: "readonly" },
         {

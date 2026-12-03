@@ -310,7 +310,7 @@ function SettingsPage() {
     for (const key of SETTING_KEYS) {
       next[key] = getSetting(key, "");
     }
-    next.marketplace_name = next.marketplace_name || "Prime Plate Procurement";
+    next.marketplace_name = next.marketplace_name || "ScopsK";
     next.default_currency = next.default_currency || "AED";
     next.default_timezone = next.default_timezone || "Asia/Dubai";
     next.default_locale = next.default_locale || "en-AE";
@@ -322,8 +322,8 @@ function SettingsPage() {
     next.excise_rate = next.excise_rate || "0";
     next.payout_schedule = next.payout_schedule || "Weekly";
     next.min_payout = next.min_payout || "500";
-    next.sender_email = next.sender_email || "no-reply@primeplate.ae";
-    next.sms_sender = next.sms_sender || "PrimePlate";
+    next.sender_email = next.sender_email || "noreply@scopsk.ae";
+    next.sms_sender = next.sms_sender || "ScopsK";
     next.consultancy_whatsapp = next.consultancy_whatsapp || "0566703090";
     next.email_provider = next.email_provider || "Postmark";
     next.sms_provider = next.sms_provider || "Unifonic";
