@@ -185,14 +185,19 @@ function receiptHtml(order: OrderPayload): string {
   const currency = order.currency || "AED";
   const rows = order.items
     .map((item) => {
-      const unitLabel = text(item.unit);
+      const variant = String(item.name || "").includes(" — ");
+      const unitLabel = variant ? "" : text(item.unit);
       const unit =
         item.unit_price > 0
           ? `<div class="unit">${esc(money(item.unit_price, currency))}${unitLabel ? ` / ${esc(unitLabel)}` : ""}</div>`
           : "";
+      const shownName = variant
+        ? String(item.name).replace(" — ", " · Variant ")
+        : item.name;
+      const shownQty = variant ? `Qty ${item.quantity}` : String(item.quantity);
       return `<tr>
-        <td>${esc(item.name)}${unit}</td>
-        <td class="qty">${esc(item.quantity)}</td>
+        <td>${esc(shownName)}${unit}</td>
+        <td class="qty">${esc(shownQty)}</td>
         <td class="amt">${esc(money(item.total_price, currency))}</td>
       </tr>`;
     })

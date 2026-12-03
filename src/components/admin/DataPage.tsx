@@ -56,6 +56,8 @@ export type FormField = {
   key: string;
   label: string;
   type?: "text" | "number" | "textarea" | "variants" | "select" | "searchable" | "multiselect" | "image" | "readonly";
+  /** phone and digits reject letters. time is 24-hour HH:mm. */
+  format?: "phone" | "digits" | "time";
   /** Plain select options (string values). */
   options?: string[];
   /** Searchable dropdown options (value/label). */
@@ -84,6 +86,32 @@ const SEARCHABLE_KEYS = new Set([
 ]);
 
 const ENUM_KEYS = new Set(["status", "type", "tone", "priority"]);
+
+/** Keep a leading + and the digits. Letters and symbols are dropped. */
+function digitsOnly(value: string): string {
+  const plus = value.trim().startsWith("+");
+  const digits = value.replace(/\D/g, "").slice(0, 15);
+  return plus && digits ? `+${digits}` : digits;
+}
+
+/** Build HH:mm from up to four digits. Letters are dropped. */
+function timeDigits(value: string): string {
+  const digits = value.replace(/\D/g, "").slice(0, 4);
+  if (digits.length <= 2) return digits;
+  return `${digits.slice(0, 2)}:${digits.slice(2)}`;
+}
+
+function isValidTime(value: string): boolean {
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
+function normalizeFieldValue(field: FormField, value: unknown): unknown {
+  if (value == null || value === "") return value ?? "";
+  const text = String(value);
+  if (field.format === "digits" || field.format === "phone") return digitsOnly(text);
+  if (field.format === "time") return timeDigits(text);
+  return value;
+}
 
 function uniqueFromRows(rows: Record<string, any>[], key: string): string[] {
   const seen = new Set<string>();
@@ -176,6 +204,7 @@ export function DataPage<T extends Record<string, any>>({
   rowLabel,
   viewDescription,
   disableCrud = false,
+  hideEdit = false,
   hideView = false,
   hideExport = false,
   headerActions,
@@ -221,6 +250,8 @@ export function DataPage<T extends Record<string, any>>({
   /** Replaces the generic view-dialog subtitle. */
   viewDescription?: string;
   disableCrud?: boolean;
+  /** Hide the Edit dialog. Status can still change from the row when onUpdate or onStatusChange is set. */
+  hideEdit?: boolean;
   /** Hide the Eye/View action (rare). */
   hideView?: boolean;
   /** Hide the header Export button (e.g. reports page uses per-row export). */
@@ -511,7 +542,7 @@ export function DataPage<T extends Record<string, any>>({
   const canGoNext = currentPage < totalPages || (Boolean(serverPagination) && rows.length >= size && totalFiltered > currentPage * size);
 
   const canCreate = Boolean(onCreate) && !disableCrud;
-  const canUpdate = Boolean(onUpdate) && !disableCrud;
+  const canUpdate = Boolean(onUpdate) && !disableCrud && !hideEdit;
   const canDelete = Boolean(onDelete) && !disableCrud;
   const canView = !hideView;
   const showRowActions = canUpdate || canDelete || canView || Boolean(extraRowActions);
@@ -1146,7 +1177,7 @@ function RecordDialog({
     if (open && !wasOpenRef.current) {
       const init: Record<string, any> = {};
       fields.forEach((f) => {
-        init[f.key] = read(initial?.[f.key], f);
+        init[f.key] = normalizeFieldValue(f, read(initial?.[f.key], f));
       });
       setForm(init);
       setErrors({});
@@ -1160,7 +1191,7 @@ function RecordDialog({
           if (!blank(prev[field.key], field)) continue;
           const incoming = read(initial[field.key], field);
           if (blank(incoming, field)) continue;
-          next[field.key] = incoming;
+          next[field.key] = normalizeFieldValue(field, incoming);
           changed = true;
         }
         return changed ? next : prev;
@@ -1182,9 +1213,19 @@ function RecordDialog({
   const validate = (): boolean => {
     const next: Record<string, string> = {};
     for (const f of fields) {
-      if (!f.required || f.type === "readonly") continue;
-      if (isFieldEmpty(f, form[f.key])) {
+      const value = form[f.key];
+      const text = value == null ? "" : String(value).trim();
+      if (f.required && f.type !== "readonly" && isFieldEmpty(f, value)) {
         next[f.key] = `${f.label} is required`;
+        continue;
+      }
+      if (!text) continue;
+      if (f.format === "phone" && !/^\+?\d{7,15}$/.test(text)) {
+        next[f.key] = "Enter the mobile number with digits only";
+      } else if (f.format === "digits" && !/^\d{1,30}$/.test(text)) {
+        next[f.key] = "Use digits only";
+      } else if (f.format === "time" && !isValidTime(text)) {
+        next[f.key] = "Use 24-hour time, like 08:00";
       }
     }
     setErrors(next);
@@ -1322,12 +1363,22 @@ function RecordDialog({
                     <Input
                       id={f.key}
                       type={f.type === "number" ? "number" : "text"}
+                      inputMode={f.format === "phone" || f.format === "digits" || f.format === "time" || f.type === "number" ? "numeric" : undefined}
+                      autoComplete={f.format === "phone" ? "tel" : undefined}
                       placeholder={f.placeholder}
                       required={f.required}
                       min={f.type === "number" ? f.min : undefined}
                       max={f.type === "number" ? f.max : undefined}
                       value={form[f.key] ?? ""}
                       onChange={(e) => {
+                        if (f.format === "phone" || f.format === "digits") {
+                          setField(f.key, digitsOnly(e.target.value));
+                          return;
+                        }
+                        if (f.format === "time") {
+                          setField(f.key, timeDigits(e.target.value));
+                          return;
+                        }
                         if (f.type !== "number") {
                           setField(f.key, e.target.value);
                           return;
@@ -1552,16 +1603,21 @@ function inferTone(status: string): "success" | "warning" | "destructive" | "inf
   return "default";
 }
 
+const aedAmount = new Intl.NumberFormat("en-AE", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
 export const AED = (n: number | string | null | undefined) => {
   if (n == null || n === "") return "—";
   if (typeof n === "string") {
     const trimmed = n.trim();
-    // Already formatted (e.g. "AED 1,250") — don't prefix again.
+    // Already formatted (e.g. "AED 1,250.00") — don't prefix again.
     if (/^AED\s/i.test(trimmed)) return trimmed;
     const parsed = Number(trimmed.replace(/,/g, "").replace(/[^\d.-]/g, ""));
     if (!Number.isFinite(parsed)) return trimmed || "—";
-    return `AED ${parsed.toLocaleString("en-AE", { maximumFractionDigits: 0 })}`;
+    return `AED ${aedAmount.format(parsed)}`;
   }
   if (!Number.isFinite(n)) return "—";
-  return `AED ${n.toLocaleString("en-AE", { maximumFractionDigits: 0 })}`;
+  return `AED ${aedAmount.format(n)}`;
 };

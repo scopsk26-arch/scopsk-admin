@@ -72,11 +72,11 @@ function OutstandingPage() {
       idKey="id"
       searchKeys={["restaurant", "invoiceNumber", "purchaseOrderNumber", "status"]}
       emptyHint={
-        isLoading
-          ? "Loading outstanding balances…"
-          : isError
-            ? "Failed to load outstanding data."
-            : "No invoices found."
+        isError
+          ? "Failed to load outstanding data."
+          : isLoading
+            ? "Loading outstanding balances…"
+            : "No unpaid invoices."
       }
       columns={[
         { key: "restaurant", label: "Restaurant", className: "font-medium whitespace-nowrap" },

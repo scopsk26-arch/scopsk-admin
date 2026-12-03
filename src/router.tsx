@@ -11,7 +11,14 @@ export const getRouter = () => {
         gcTime: 10 * 60_000,
         refetchOnWindowFocus: false,
         refetchOnReconnect: false,
-        retry: 1,
+        retry: (failureCount, error) => {
+          const status =
+            error && typeof error === "object" && "status" in error
+              ? Number((error as { status?: number }).status)
+              : 0;
+          if (status === 401 || status === 403) return false;
+          return failureCount < 1;
+        },
       },
     },
   });
