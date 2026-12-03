@@ -275,7 +275,7 @@ export function mapOrgRow(r: any, type: "restaurant" | "supplier") {
     workingClose: str(hours.close, ""),
     branchName: str(branch?.name ?? meta.branchName, ""),
     revenue: num(r.metadata?.revenue ?? r.revenue),
-    winRate: num(r.metadata?.winRate),
+    winRate: num(r.winRate ?? r.metadata?.winRate),
     rating: num(r.rating ?? r.metadata?.rating),
     email: str(r.email),
     phone: str(r.phone, ""),
@@ -1649,7 +1649,11 @@ export async function fetchAdminWalletCreditRequests(query?: {
   organizationId?: string;
   category?: string;
 }) {
-  const page = await fetchPage("/admin/wallets/credit-requests", query);
+  const path =
+    query?.category === "wallet_topup"
+      ? "/admin/wallets/requests"
+      : "/admin/wallets/credit-requests";
+  const page = await fetchPage(path, query);
   return {
     total: page.total,
     rows: page.rows.map((r: any): WalletCreditRequestRow => {

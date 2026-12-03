@@ -31,6 +31,13 @@ function mapInvoice(r: any) {
     number: str(r.number ?? r.id),
     po: str(r.purchaseOrder?.number ?? r.purchaseOrderId, "—"),
     party: str(r.counterpartyOrg?.name ?? r.organization?.name ?? r.counterpartyOrgId, "—"),
+    supplier: str(
+      r.purchaseOrder?.supplierOrg?.name
+        ?? (r.organization?.type === "supplier" ? r.organization?.name : null)
+        ?? (r.counterpartyOrg?.type === "supplier" ? r.counterpartyOrg?.name : null)
+        ?? r.organization?.name,
+      "—",
+    ),
     issuer: str(r.issuerOrg?.name ?? r.organization?.name, "—"),
     amount: subtotal,
     subtotal,
@@ -135,7 +142,7 @@ function InvoicesList() {
       ]}
       rows={rows}
       serverPagination={pagedListProps(list)}
-      searchKeys={["number", "po", "party", "issuer"]}
+      searchKeys={["number", "po", "supplier", "party", "issuer"]}
       emptyHint={
         isLoading ? "Loading…" : isError ? "Failed to load invoices." : "No invoices found."
       }
@@ -147,9 +154,9 @@ function InvoicesList() {
         },
         { key: "po", label: "PO", className: "font-mono text-xs whitespace-nowrap w-[1%]" },
         {
-          key: "party",
+          key: "supplier",
           label: "Supplier",
-          render: (r) => <span className="font-medium">{r.party}</span>,
+          render: (r) => <span className="font-medium">{r.supplier}</span>,
         },
         {
           key: "subtotal",

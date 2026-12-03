@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { DataPage } from "@/components/admin/DataPage";
+import { AED, DataPage } from "@/components/admin/DataPage";
 import { BarChart3, Download, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { api, asArray, num, str } from "@/lib/api/client";
@@ -59,7 +59,7 @@ async function fetchReportDetailRows(endpoint: string): Promise<Record<string, u
 }
 
 function money(value: unknown) {
-  return `AED ${num(value).toLocaleString()}`;
+  return AED(num(value));
 }
 
 function statusLabel(value: unknown) {

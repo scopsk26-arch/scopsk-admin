@@ -100,6 +100,29 @@ function productName(item: any) {
   return str(item?.product?.name ?? item?.productName ?? item?.name ?? item?.description, "—");
 }
 
+function splitVariantName(name: string) {
+  const parts = String(name || "").split(" — ");
+  if (parts.length < 2) return { product: name, variant: "" };
+  const variant = (parts.pop() || "").trim();
+  const product = parts.join(" — ").trim();
+  if (!product || !variant) return { product: name, variant: "" };
+  return { product, variant };
+}
+
+function orderProductLabel(item: any) {
+  const named = splitVariantName(String(item?.name || item?.productName || ""));
+  if (named.variant) return `${named.product} · Variant ${named.variant}`;
+  return productName(item);
+}
+
+function orderQtyLabel(item: any) {
+  const named = splitVariantName(String(item?.name || item?.productName || ""));
+  const qty = str(item?.quantity, "—");
+  if (named.variant) return `Qty ${qty}`;
+  const unit = str(item?.unit ?? item?.product?.unit?.symbol ?? item?.product?.unit?.name, "");
+  return unit && unit !== "—" ? `${qty} ${unit}` : qty;
+}
+
 function formatCkUnit(raw: unknown): string {
   const u = str(raw, "—");
   if (u === "—") return u;
@@ -558,12 +581,8 @@ export function PurchaseOrderDetailView({
         <DetailTable
           rows={items}
           columns={[
-            { key: "product", label: "Product", render: (r) => productName(r) },
-            { key: "qty", label: "Qty", render: (r) => {
-              const unit = str(r.unit ?? r.product?.unit?.symbol ?? r.product?.unit?.name, "");
-              const qty = str(r.quantity, "—");
-              return unit && unit !== "—" ? `${qty} ${unit}` : qty;
-            } },
+            { key: "product", label: "Product", render: (r) => orderProductLabel(r) },
+            { key: "qty", label: "Qty", render: (r) => orderQtyLabel(r) },
             { key: "supplier", label: "Supplier price", render: (r) => {
               const raw = supplierPrices[String(r.id)] ?? supplierPrices[String(r.productId ?? "")];
               const own = num(raw && typeof raw === "object" ? (raw as { unitPrice?: unknown }).unitPrice : raw);
