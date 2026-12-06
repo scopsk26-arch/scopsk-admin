@@ -454,7 +454,7 @@ function BalancesPanel({ orgTypeFilter }: { orgTypeFilter: "restaurant" | "all" 
           </div>
           <div className="flex justify-end">
             <Button
-              disabled={!orgId || mutate.isPending}
+              disabled={!orgId || mutate.isPending || !(Number(amount) > 0)}
               onClick={() => mutate.mutate()}
             >
               {mutate.isPending

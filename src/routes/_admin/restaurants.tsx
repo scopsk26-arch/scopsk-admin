@@ -125,7 +125,7 @@ function RestaurantsPage() {
           options: PAYMENT_TERM_OPTIONS,
         },
         { key: "requestedCreditLimit", label: "Requested credit (AED)", type: "number", min: 0 },
-        { key: "paymentTermsDays", label: "Credit duration (days)", type: "number", min: 0 },
+        { key: "paymentTermsDays", label: "Credit duration (days)", type: "number", min: 0, max: 60 },
         { key: "creditLimit", label: "Approved credit limit (AED)", type: "number", min: 0 },
         { key: "bankName", label: "Bank name", type: "text" },
         { key: "bankAccountName", label: "Account holder", type: "text" },
@@ -371,7 +371,7 @@ function RestaurantsPage() {
         const poApprovalLevels = nonNeg(data.poApprovalLevels);
         const deliveryFeeValue = nonNeg(data.deliveryFeeValue);
         const creditLimit = nonNeg(data.creditLimit);
-        const paymentTermsDays = nonNeg(data.paymentTermsDays);
+        const paymentTermsDays = Math.min(60, nonNeg(data.paymentTermsDays));
         const discountValue = nonNeg(data.discountValue);
         const ratingRaw = Number(data.rating);
         const rating = Number.isFinite(ratingRaw) ? Math.min(5, Math.max(0, ratingRaw)) : 0;
