@@ -174,7 +174,7 @@ function InvoicesList() {
           key: "commission",
           label: "Commission",
           className: "whitespace-nowrap w-[1%]",
-          render: (r) => AED(r.commission),
+          render: (r) => (r.commission > 0 ? AED(r.commission) : "—"),
         },
         {
           key: "total",

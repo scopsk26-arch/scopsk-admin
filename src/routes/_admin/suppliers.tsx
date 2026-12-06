@@ -148,7 +148,7 @@ function SuppliersPage() {
           placeholder: "Cash on Delivery, Credit Terms, or Both",
         },
         { key: "requestedCreditLimit", label: "Requested credit (AED)", type: "number", min: 0 },
-        { key: "paymentTermsDays", label: "Credit duration (days)", type: "number", min: 0 },
+        { key: "paymentTermsDays", label: "Credit duration (days)", type: "number", min: 0, max: 60 },
         { key: "bankName", label: "Bank name", type: "text" },
         { key: "bankAccountName", label: "Account holder", type: "text" },
         { key: "bankAccountNumber", label: "Account number", type: "text", format: "digits" },
@@ -287,7 +287,7 @@ function SuppliersPage() {
           ...(data.rfqIntakeMode
             ? { rfqIntakeMode: data.rfqIntakeMode }
             : {}),
-          paymentTermsDays: data.paymentTermsDays,
+          paymentTermsDays: Math.min(60, Math.max(0, Number(data.paymentTermsDays) || 0)),
           metadata: {
             sellingTerms: data.sellingTerms,
             offersCredit: String(data.sellingTerms || "") !== "cash_only",

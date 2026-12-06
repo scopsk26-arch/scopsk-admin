@@ -2,7 +2,6 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { groupedNav } from "./nav-config";
 import { cn } from "@/lib/utils";
-import { BrandLogo } from "./BrandLogo";
 import { PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 
 const COLLAPSED_KEY = "scopsk-admin-sidebar-collapsed";
@@ -97,10 +96,10 @@ export function Sidebar() {
     >
       <div className={cn("flex items-center h-16 border-b border-sidebar-border", collapsed ? "justify-center px-2" : "gap-3 px-4")}>
         {collapsed ? (
-          <BrandLogo className="h-9 w-11 max-w-none object-contain object-center" />
+          <span className="font-display text-lg font-semibold tracking-tight text-foreground">S</span>
         ) : (
           <>
-            <BrandLogo className="h-11 max-w-[140px]" />
+            <span className="font-display text-xl font-semibold tracking-tight text-foreground">ScopsK</span>
             <span className="label-caps shrink-0 text-muted-foreground">Admin</span>
             <button
               type="button"
@@ -149,7 +148,7 @@ export function MobileNavDrawer({
       />
       <aside className="absolute left-0 top-0 bottom-0 w-[min(18rem,88vw)] flex flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground shadow-xl">
         <div className="flex items-center gap-3 px-4 h-16 border-b border-sidebar-border">
-          <BrandLogo className="h-11 max-w-[140px]" />
+          <span className="font-display text-xl font-semibold tracking-tight text-foreground">ScopsK</span>
           <span className="label-caps shrink-0 text-muted-foreground">Admin</span>
           <button
             type="button"
