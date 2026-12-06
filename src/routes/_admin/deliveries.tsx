@@ -107,7 +107,7 @@ function DeliveriesPage() {
     ["dispatched", "out_for_delivery", "in_transit", "picked_up"].includes(r.status),
   ).length;
   const delivered = rows.filter((r) => r.status === "delivered").length;
-  const delayed = rows.filter((r) => r.status === "delayed" || r.status === "failed").length;
+  const other = rows.length - out - delivered;
 
   return (
     <DataPage
@@ -147,8 +147,8 @@ function DeliveriesPage() {
       kpis={[
         { label: "Out for delivery", value: String(out), tone: "info" },
         { label: "Delivered", value: String(delivered), tone: "success" },
-        { label: "Issues", value: String(delayed), tone: "warning" },
-        { label: "Total", value: String(rows.length), tone: "success" },
+        { label: "Waiting or issues", value: String(other), tone: "warning" },
+        { label: "Total", value: String(out + delivered + other), tone: "success" },
       ]}
       rows={rows}
       serverPagination={pagedListProps(list)}

@@ -3,6 +3,7 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
+  isNotFound,
   useRouter,
   HeadContent,
   Scripts,
@@ -43,8 +44,9 @@ function ErrorComponent({
   error: unknown;
   reset: () => void;
 }) {
-  console.error(error);
   const router = useRouter();
+  if (isNotFound(error)) return <NotFoundComponent />;
+  console.error(error);
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
@@ -123,8 +125,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('scopsk-admin-theme');document.documentElement.classList.toggle('dark',t!=='light')}catch(e){}",
+          }}
+        />
         <HeadContent />
       </head>
       <body>
