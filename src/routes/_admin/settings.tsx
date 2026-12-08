@@ -450,7 +450,11 @@ function SettingsPage() {
         { key: "matching_min_stock_pct", label: "Matching min stock %" },
         { key: "default_po_approval_levels", label: "Default PO approval levels", options: APPROVAL_LEVELS },
         { key: "delivery_options", label: "Delivery options", options: DELIVERY_OPTIONS, multiple: true },
-        { key: "delivery_otp_min_aed", label: "Delivery code from (AED)" },
+        {
+          key: "delivery_otp_min_aed",
+          label: "Delivery code above (AED)",
+          hint: "An order above this amount needs a delivery code. At this amount or below, the driver confirms with a photo.",
+        },
       ],
     },
     {
@@ -556,6 +560,9 @@ function SettingsPage() {
                     >
                       {f.label}
                     </FieldLabel>
+                    {"hint" in f && f.hint ? (
+                      <p className="mt-0.5 text-xs text-muted-foreground">{f.hint}</p>
+                    ) : null}
                     {multiple && options ? (
                       <SearchableMultiSelect
                         value={current}

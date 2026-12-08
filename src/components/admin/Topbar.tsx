@@ -264,22 +264,23 @@ function NotificationBell() {
           <div className="px-3 py-6 text-sm text-muted-foreground">No notifications yet.</div>
         ) : (
           items.map((item) => (
-            <button
+            <DropdownMenuItem
               key={item.id}
-              type="button"
               className={cn(
-                "w-full text-left px-3 py-2.5 hover:bg-muted/70 border-b border-border last:border-0",
+                "cursor-pointer flex-col items-start gap-0.5 rounded-none px-3 py-2.5 border-b border-border last:border-0 focus:bg-muted/70",
                 !item.read && "bg-muted/40",
               )}
-              onClick={() => openItem(item)}
+              onSelect={() => openItem(item)}
             >
               <div className={cn("text-sm", item.read ? "text-muted-foreground" : "font-medium")}>
                 {item.title}
               </div>
               {item.body ? (
-                <div className="mt-0.5 text-xs text-muted-foreground line-clamp-2">{item.body}</div>
+                <div className="text-xs text-muted-foreground line-clamp-2 whitespace-normal">
+                  {item.body}
+                </div>
               ) : null}
-            </button>
+            </DropdownMenuItem>
           ))
         )}
         <DropdownMenuSeparator className="m-0" />

@@ -860,6 +860,12 @@ function CreditRequestsPanel({ kind }: { kind: "credit_limit" | "wallet_topup" }
                   <div className="text-xs text-muted-foreground">Subject</div>
                   <div className="mt-1">{review.subject}</div>
                 </div>
+                {review.note ? (
+                  <div className="sm:col-span-2">
+                    <div className="text-xs text-muted-foreground">Note</div>
+                    <div className="mt-1 whitespace-pre-wrap">{review.note}</div>
+                  </div>
+                ) : null}
               </div>
               {reviewOpen ? (
                 <>
@@ -929,14 +935,14 @@ function CreditRequestsPanel({ kind }: { kind: "credit_limit" | "wallet_topup" }
                         });
                       }}
                     >
-                      {isCredit ? "Approve credit" : "Approve wallet"}
+                      {isCredit ? "Approve credit" : "Approve"}
                     </Button>
                     <Button
                       variant="destructive"
                       disabled={busy}
                       onClick={() => rejectM.mutate(review)}
                     >
-                      {isCredit ? "Reject credit" : "Reject wallet"}
+                      {isCredit ? "Reject credit" : "Reject"}
                     </Button>
                   </div>
                 </>
