@@ -22,7 +22,7 @@ export type AdminListPath =
 
 export type NotificationNavTarget = {
   to: AdminListPath;
-  search?: { open: string };
+  search?: { open?: string; tab?: string };
 };
 
 export function notificationPayload(raw: unknown): Record<string, unknown> {
@@ -58,6 +58,13 @@ export function notificationNavTarget(input: {
   if (type === "org_registration" || type.includes("registration")) {
     const path: AdminListPath = orgType === "supplier" || text.includes("supplier") ? "/suppliers" : "/restaurants";
     return orgId ? { to: path, search: { open: orgId } } : { to: path };
+  }
+
+  if (type === "wallet_topup" || /wallet top-up|top-up request|wallet request/.test(text)) {
+    return { to: "/wallets", search: { tab: "wallet-requests" } };
+  }
+  if (type.includes("credit_limit") || /credit request|credit limit/.test(text)) {
+    return { to: "/wallets", search: { tab: "credit-requests" } };
   }
 
   if (type.includes("pending_approval")) return { to: "/approvals" };

@@ -1621,6 +1621,7 @@ export type WalletCreditRequestRow = {
   priority: string;
   createdAt: string;
   requester: string;
+  note: string;
 };
 
 function parseTopUpFromTicket(relatedCode: string, subject: string): {
@@ -1694,6 +1695,7 @@ export async function fetchAdminWalletCreditRequests(query?: {
       priority: str(r.priority, "medium"),
       createdAt: formatDubaiDateTime(r.createdAt),
       requester: [user.firstName, user.lastName].filter(Boolean).join(" ") || str(user.email, "—"),
+      note: str(r.note, ""),
     };
   }),
   };
