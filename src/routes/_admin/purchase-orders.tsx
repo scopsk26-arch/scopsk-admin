@@ -30,6 +30,7 @@ const PO_STATUS_OPTIONS = [
   { value: "confirmed", label: "Confirmed" },
   { value: "in_progress", label: "Packed" },
   { value: "delivered", label: "Delivered" },
+  { value: "cancelled", label: "Cancelled" },
 ] as const;
 
 const PO_STATUS_LABEL: Record<string, string> = {
@@ -263,6 +264,7 @@ function PurchaseOrdersPage() {
       ]}
       onUpdate={async (id, data, row) => {
         if (!data.status) throw new Error("Status is required");
+        if (String(data.status) === String(row.status)) return row;
         const orgId = String(row.buyerOrgId || "");
         if (!orgId) throw new Error("Missing buyer organization for this PO");
         const updated = await updatePurchaseOrderStatus(id, String(data.status), orgId);

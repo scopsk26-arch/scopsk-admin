@@ -954,6 +954,13 @@ export async function rejectQuotation(id: string, buyerOrgId: string, reason?: s
 }
 
 export async function updatePurchaseOrderStatus(id: string, status: string, organizationId: string) {
+  if (status === "cancelled") {
+    return api.post(
+      `/purchase-orders/${id}/cancel`,
+      { reason: "operational_issue" },
+      { headers: orgHeaders(organizationId) },
+    );
+  }
   return api.patch(`/purchase-orders/${id}/status`, { status }, { headers: orgHeaders(organizationId) });
 }
 
