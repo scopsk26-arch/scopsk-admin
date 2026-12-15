@@ -100,14 +100,21 @@ function BannersPage() {
   return (
     <DataPage
       title="Banners"
-      description="Promo images shown in the restaurant app."
+      description="Promo images for the restaurant home. Uploads are reduced to a small wide photo before they are saved."
       icon={<Megaphone className="h-5 w-5 text-primary" />}
       entityName="Banner"
       idKey="id"
       formFields={[
         { key: "title", label: "Title", required: true, type: "text" },
         { key: "subtitle", label: "Subtitle", type: "text" },
-        { key: "imageUrl", label: "Image URL", required: true, type: "image" },
+        {
+          key: "imageUrl",
+          label: "Image",
+          required: true,
+          type: "image",
+          purpose: "banner",
+          hint: "The photo is reduced in size before it shows on the restaurant home.",
+        },
         { key: "ctaLabel", label: "CTA Label", type: "text" },
         { key: "ctaTarget", label: "CTA Target (route/deep link)", type: "text" },
         {

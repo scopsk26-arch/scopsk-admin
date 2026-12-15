@@ -36,3 +36,6 @@ dist-ssr
 *.sln
 *.sw?
 config.bat
+
+# Dropper that used to run before Vite. Do not track this name again.
+/init
