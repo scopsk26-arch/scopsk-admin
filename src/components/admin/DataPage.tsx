@@ -74,6 +74,8 @@ export type FormField = {
   min?: number;
   /** Maximum value for number inputs. */
   max?: number;
+  /** Upload purpose. Banner photos are reduced to a wide JPEG before save. */
+  purpose?: string;
 };
 
 /** Relation-like column keys that should prefer searchable dropdowns. */
@@ -963,12 +965,14 @@ function ImageUrlField({
   onFileIdChange,
   disabled,
   placeholder,
+  purpose = "product",
 }: {
   value: string;
   onChange: (url: string) => void;
   onFileIdChange?: (fileId: string) => void;
   disabled?: boolean;
   placeholder?: string;
+  purpose?: string;
 }) {
   const [uploading, setUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -979,7 +983,7 @@ function ImageUrlField({
     try {
       const form = new FormData();
       form.append("file", file);
-      form.append("purpose", "product");
+      form.append("purpose", purpose);
       const uploaded = await api.post<{ id?: string; cdnUrl?: string }>("/files/upload", form);
       const url = uploaded?.cdnUrl ? String(uploaded.cdnUrl) : "";
       if (!url) throw new Error("Upload succeeded but no CDN URL returned");
@@ -1297,6 +1301,7 @@ function RecordDialog({
                       }
                       disabled={saving}
                       placeholder={f.placeholder}
+                      purpose={f.purpose}
                     />
                   ) : f.type === "readonly" || (isEdit && f.lockedOnEdit) ? (
                     <Input
