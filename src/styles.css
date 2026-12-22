@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * ScopsK Admin theme — same palette as scopsk-app.
- * Terracotta #ff5722, ink #0a0a0a, wash #FFF6F3.
+ * SCopsk Admin theme — same palette as scopsk-app.
+ * Forest #0B2B2D, gold #C6A15B, ivory #F7F2E8, charcoal #18231F.
  * Type follows Instagram's web stack: the system face (SF Pro on Apple).
  */
 
@@ -67,122 +67,122 @@
 :root {
   --radius: 0.75rem;
 
-  /* scopsk-app colors.ts */
-  --brand: #ff5722;
-  --sage: #696861;
-  --clay: #ff9675;
-  --cream: #fff2ed;
-  --forest: #0a0a0a;
+  /* scopsk-app brand identity */
+  --brand: #c6a15b;
+  --sage: #4f534e;
+  --clay: #c6a15b;
+  --cream: #fbf6ec;
+  --forest: #0b2b2d;
 
-  --background: #fff6f3;
-  --foreground: #0a0a0a;
+  --background: #f7f2e8;
+  --foreground: #18231f;
   --card: #ffffff;
-  --card-foreground: #0a0a0a;
+  --card-foreground: #18231f;
   --popover: #ffffff;
-  --popover-foreground: #0a0a0a;
-  --primary: #ff5722;
+  --popover-foreground: #18231f;
+  --primary: #0b2b2d;
   --primary-foreground: #ffffff;
-  --secondary: #f7f7f5;
-  --secondary-foreground: #0a0a0a;
-  --muted: #f7f7f5;
-  --muted-foreground: #696861;
-  --accent: #fff3ee;
-  --accent-foreground: #79260f;
+  --secondary: #f3e6c8;
+  --secondary-foreground: #18231f;
+  --muted: #ebe4d6;
+  --muted-foreground: #4f534e;
+  --accent: #f3e6c8;
+  --accent-foreground: #18231f;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   --success: #16a34a;
   --success-foreground: #ffffff;
   --warning: #b45309;
   --warning-foreground: #ffffff;
-  --info: #383835;
+  --info: #153e32;
   --info-foreground: #ffffff;
-  --border: #e9e8e3;
-  --input: #d2d0c8;
-  --ring: #ff5722;
-  --chart-1: #ff5722;
-  --chart-2: #ff7043;
-  --chart-3: #0a0a0a;
-  --chart-4: #ffeb3b;
-  --chart-5: #16a34a;
+  --border: #e4dccb;
+  --input: #d9d0c0;
+  --ring: #c6a15b;
+  --chart-1: #0b2b2d;
+  --chart-2: #c6a15b;
+  --chart-3: #153e32;
+  --chart-4: #a9b7a2;
+  --chart-5: #8a6c36;
   --sidebar: #ffffff;
-  --sidebar-foreground: #0a0a0a;
-  --sidebar-primary: #ff5722;
+  --sidebar-foreground: #18231f;
+  --sidebar-primary: #0b2b2d;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #fff3ee;
-  --sidebar-accent-foreground: #0a0a0a;
-  --sidebar-border: #e9e8e3;
-  --sidebar-ring: #ff5722;
+  --sidebar-accent: #f3e6c8;
+  --sidebar-accent-foreground: #18231f;
+  --sidebar-border: #e4dccb;
+  --sidebar-ring: #c6a15b;
 
   --glass-bg: color-mix(in srgb, var(--card) 88%, transparent);
   --glass-border: color-mix(in srgb, var(--border) 85%, transparent);
-  --gradient-primary: linear-gradient(135deg, #ff5722, #e7440f);
-  --gradient-accent: linear-gradient(180deg, #fff2ed, #ffffff);
+  --gradient-primary: linear-gradient(135deg, #0b2b2d, #153e32);
+  --gradient-accent: linear-gradient(180deg, #f7f2e8, #ffffff);
   --gradient-mesh:
-    radial-gradient(at 16% 10%, color-mix(in srgb, #ff5722 14%, transparent) 0, transparent 46%),
-    radial-gradient(at 84% 16%, color-mix(in srgb, #fff2ed 80%, transparent) 0, transparent 52%),
-    radial-gradient(at 50% 90%, color-mix(in srgb, #ffc0aa 18%, transparent) 0, transparent 48%);
+    radial-gradient(at 16% 10%, color-mix(in srgb, #c6a15b 18%, transparent) 0, transparent 46%),
+    radial-gradient(at 84% 16%, color-mix(in srgb, #f7f2e8 80%, transparent) 0, transparent 52%),
+    radial-gradient(at 50% 90%, color-mix(in srgb, #a9b7a2 22%, transparent) 0, transparent 48%);
   --shadow-soft: 0 1px 2px 0 rgb(0 0 0 / 0.04);
-  --shadow-elevated: 0 6px 16px -8px rgb(10 10 10 / 0.12), 0 1px 3px rgb(0 0 0 / 0.04);
-  --shadow-glow: 0 8px 20px -8px rgb(255 87 34 / 0.32);
+  --shadow-elevated: 0 6px 16px -8px rgb(24 35 31 / 0.12), 0 1px 3px rgb(0 0 0 / 0.04);
+  --shadow-glow: 0 8px 20px -8px rgb(11 43 45 / 0.28);
 }
 
 .dark {
-  --brand: #ff7043;
-  --sage: #aaa8a0;
-  --clay: #ff9675;
-  --cream: #fff2ed;
-  --forest: #f7f7f5;
+  --brand: #c6a15b;
+  --sage: #a9b7a2;
+  --clay: #c6a15b;
+  --cream: #f7f2e8;
+  --forest: #f7f2e8;
 
-  --background: #0a0a0a;
-  --foreground: #f7f7f5;
-  --card: #232322;
-  --card-foreground: #f7f7f5;
-  --popover: #232322;
-  --popover-foreground: #f7f7f5;
-  --primary: #ff5722;
-  --primary-foreground: #ffffff;
-  --secondary: #232322;
-  --secondary-foreground: #f7f7f5;
-  --muted: #232322;
-  --muted-foreground: #aaa8a0;
-  --accent: #383835;
-  --accent-foreground: #fff3ee;
+  --background: #0b2b2d;
+  --foreground: #f7f2e8;
+  --card: #153e32;
+  --card-foreground: #f7f2e8;
+  --popover: #153e32;
+  --popover-foreground: #f7f2e8;
+  --primary: #c6a15b;
+  --primary-foreground: #18231f;
+  --secondary: #153e32;
+  --secondary-foreground: #f7f2e8;
+  --muted: #153e32;
+  --muted-foreground: #a9b7a2;
+  --accent: #1d4a3c;
+  --accent-foreground: #f7f2e8;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   --success: #22c55e;
-  --success-foreground: #0a0a0a;
+  --success-foreground: #0b2b2d;
   --warning: #fef3c7;
-  --warning-foreground: #0a0a0a;
-  --info: #e9e8e3;
-  --info-foreground: #0a0a0a;
-  --border: rgba(255, 255, 255, 0.1);
-  --input: rgba(255, 255, 255, 0.12);
-  --ring: #ff5722;
-  --chart-1: #ff5722;
-  --chart-2: #ff7043;
-  --chart-3: #f7f7f5;
-  --chart-4: #ffeb3b;
+  --warning-foreground: #0b2b2d;
+  --info: #a9b7a2;
+  --info-foreground: #0b2b2d;
+  --border: rgba(247, 242, 232, 0.14);
+  --input: rgba(247, 242, 232, 0.16);
+  --ring: #c6a15b;
+  --chart-1: #c6a15b;
+  --chart-2: #a9b7a2;
+  --chart-3: #f7f2e8;
+  --chart-4: #8a6c36;
   --chart-5: #22c55e;
-  --sidebar: #0a0a0a;
-  --sidebar-foreground: #f7f7f5;
-  --sidebar-primary: #ff5722;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #232322;
-  --sidebar-accent-foreground: #f7f7f5;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
-  --sidebar-ring: #ff5722;
+  --sidebar: #0b2b2d;
+  --sidebar-foreground: #f7f2e8;
+  --sidebar-primary: #c6a15b;
+  --sidebar-primary-foreground: #18231f;
+  --sidebar-accent: #153e32;
+  --sidebar-accent-foreground: #f7f2e8;
+  --sidebar-border: rgba(247, 242, 232, 0.14);
+  --sidebar-ring: #c6a15b;
 
   --glass-bg: color-mix(in srgb, var(--card) 82%, transparent);
   --glass-border: color-mix(in srgb, var(--border) 70%, transparent);
-  --gradient-primary: linear-gradient(135deg, #ff5722, #e7440f);
-  --gradient-accent: linear-gradient(180deg, #232322, #0a0a0a);
+  --gradient-primary: linear-gradient(135deg, #c6a15b, #8a6c36);
+  --gradient-accent: linear-gradient(180deg, #153e32, #0b2b2d);
   --gradient-mesh:
-    radial-gradient(at 16% 10%, color-mix(in srgb, #ff5722 18%, transparent) 0, transparent 46%),
-    radial-gradient(at 84% 16%, color-mix(in srgb, #ff7043 8%, transparent) 0, transparent 50%),
-    radial-gradient(at 50% 90%, color-mix(in srgb, #ffc0aa 8%, transparent) 0, transparent 48%);
+    radial-gradient(at 16% 10%, color-mix(in srgb, #c6a15b 16%, transparent) 0, transparent 46%),
+    radial-gradient(at 84% 16%, color-mix(in srgb, #153e32 40%, transparent) 0, transparent 50%),
+    radial-gradient(at 50% 90%, color-mix(in srgb, #a9b7a2 10%, transparent) 0, transparent 48%);
   --shadow-soft: 0 1px 2px 0 rgb(0 0 0 / 0.35);
   --shadow-elevated: 0 10px 24px -12px rgb(0 0 0 / 0.45);
-  --shadow-glow: 0 8px 24px -8px rgb(255 87 34 / 0.35);
+  --shadow-glow: 0 8px 24px -8px rgb(198 161 91 / 0.28);
 }
 
 @layer base {
@@ -241,7 +241,7 @@
     background: var(--gradient-accent);
   }
   .text-gradient {
-    background: linear-gradient(135deg, #ff5722, #bd3308);
+    background: linear-gradient(135deg, #c6a15b, #8a6c36);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;

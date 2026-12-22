@@ -111,11 +111,11 @@ function LoginPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/60" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-black/30" />
         <div className="relative z-10 flex w-full flex-col justify-between p-10 py-12 xl:p-14">
-          <BrandLogo variant="onDark" className="h-12 max-w-[200px]" />
+          <BrandLogo variant="onDark" imageClassName="h-[4.75rem] w-auto max-w-[240px]" />
 
           <div className="max-w-xl">
             <h1 className="font-display text-[2.6rem] font-bold leading-[1.08] tracking-tight text-white xl:text-5xl">
-              The control surface for <span className="text-primary">B2B foodservice</span> procurement.
+              The control surface for <span className="text-[#C6A15B]">B2B foodservice</span> procurement.
             </h1>
             <p className="mt-4 max-w-md text-base leading-relaxed text-white/70">
               Manage restaurants, suppliers, requests, and orders — from one command center.
@@ -124,10 +124,10 @@ function LoginPage() {
               {stats.map((stat) => (
                 <div key={stat.label} className="rounded-2xl border border-white/15 bg-black/30 p-4 backdrop-blur-md">
                   <div className="flex items-center justify-between">
-                    <stat.icon className="size-4 text-primary" />
+                    <stat.icon className="size-4 text-[#C6A15B]" />
                     {stat.live ? (
-                      <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-primary">
-                        <span className="size-1.5 rounded-full bg-primary" />
+                      <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#C6A15B]">
+                        <span className="size-1.5 rounded-full bg-[#C6A15B]" />
                         Live
                       </span>
                     ) : null}
@@ -151,12 +151,12 @@ function LoginPage() {
                 Requests reach the right supplier in minutes.
               </p>
             </div>
-            <ArrowRight className="ml-auto size-4 shrink-0 text-primary" />
+            <ArrowRight className="ml-auto size-4 shrink-0 text-[#C6A15B]" />
           </div>
         </div>
       </aside>
 
-      <main className="relative flex min-h-screen flex-1 items-center justify-center px-6 py-12">
+      <main className="relative flex min-h-screen flex-1 items-center justify-center px-4 py-10 sm:px-6 sm:py-12">
         <button
           type="button"
           onClick={toggle}
@@ -168,8 +168,11 @@ function LoginPage() {
         <div className="pointer-events-none absolute -top-32 left-1/2 h-80 w-[36rem] max-w-full -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
 
         <div className="relative z-10 w-full max-w-[26.5rem]">
-          <div className="rounded-3xl border border-border bg-card p-8 shadow-2xl shadow-black/10">
-            <BrandLogo className="mb-5 h-11 max-w-[180px] lg:hidden" />
+          <div className="rounded-3xl border border-border bg-card p-6 shadow-2xl shadow-black/10 sm:p-8">
+            <BrandLogo
+              className="mb-5 lg:hidden"
+              imageClassName="h-[5.75rem] w-auto max-w-[min(100%,15.5rem)] sm:h-24"
+            />
             <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
               <ShieldCheck className="size-3.5" />
               ScopsK Admin
