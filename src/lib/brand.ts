@@ -1,9 +1,7 @@
-/** Canonical ScopsK wordmark hosted on DigitalOcean Spaces (public CDN). */
+/** SCopsk.ai leaf wordmark, served from the admin public folder. */
 export const BRAND_LOGOS = {
-  onDark:
-    "https://hazziassets.blr1.cdn.digitaloceanspaces.com/scopsk/brand/logo-on-dark.png",
-  onLight:
-    "https://hazziassets.blr1.cdn.digitaloceanspaces.com/scopsk/brand/logo-on-light.png",
+  onDark: "/brand-logo.png",
+  onLight: "/brand-logo.png",
 } as const;
 
 export type BrandLogoVariant = keyof typeof BRAND_LOGOS;
