@@ -1,28 +1,38 @@
 import { cn } from "@/lib/utils";
-import { BRAND_LOGOS, type BrandLogoVariant } from "@/lib/brand";
+import logo from "@/assets/brand-logo.png";
+import type { BrandLogoVariant } from "@/lib/brand";
 import { useTheme } from "@/components/admin/ThemeProvider";
 
 type BrandLogoProps = {
   className?: string;
+  imageClassName?: string;
   alt?: string;
-  /** Force a variant; default follows admin theme (dark → cream mark). */
+  /** onDark keeps the ivory plate so the green wordmark stays readable. */
   variant?: BrandLogoVariant | "auto";
 };
 
 export function BrandLogo({
   className,
-  alt = "ScopsK",
+  imageClassName,
+  alt = "SCopsk.ai",
   variant = "auto",
 }: BrandLogoProps) {
   const { theme } = useTheme();
-  const resolved: BrandLogoVariant =
-    variant === "auto" ? (theme === "dark" ? "onDark" : "onLight") : variant;
+  const plated = variant === "onDark" || theme === "dark";
 
   return (
-    <img
-      src={BRAND_LOGOS[resolved]}
-      alt={alt}
-      className={cn("h-10 w-auto max-w-[220px] object-contain object-left", className)}
-    />
+    <span
+      className={cn(
+        "flex w-fit max-w-full items-center",
+        plated && "rounded-xl bg-[#F7F2E8] px-2.5 py-1.5",
+        className,
+      )}
+    >
+      <img
+        src={logo}
+        alt={alt}
+        className={cn("h-12 w-auto max-w-full object-contain object-left", imageClassName)}
+      />
+    </span>
   );
 }
