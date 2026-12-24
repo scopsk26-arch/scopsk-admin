@@ -11,7 +11,6 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { BRAND_LOGOS } from "../lib/brand";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ThemeProvider } from "@/components/admin/ThemeProvider";
 
@@ -102,8 +101,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "author", content: "ScopsK" },
       { property: "og:title", content: "ScopsK Admin" },
       { property: "og:description", content: "ScopsK Admin — B2B restaurant procurement marketplace operations." },
-      { property: "og:image", content: BRAND_LOGOS.onLight },
-      { name: "twitter:image", content: BRAND_LOGOS.onLight },
+      { property: "og:image", content: "/brand-logo.png" },
+      { name: "twitter:image", content: "/brand-logo.png" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "ScopsK Admin" },
       { name: "twitter:description", content: "ScopsK Admin — B2B restaurant procurement marketplace operations." },
@@ -113,8 +112,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: BRAND_LOGOS.onDark, type: "image/png" },
-      { rel: "apple-touch-icon", href: BRAND_LOGOS.onDark },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/brand-logo.png" },
     ],
   }),
   shellComponent: RootShell,
